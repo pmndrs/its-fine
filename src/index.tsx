@@ -51,10 +51,14 @@ export function traverseFiber<T = any>(
   }
 }
 
+const wrappedContexts = /* @__PURE__ */ new WeakSet<React.Context<any>>()
+
 // In development, React will warn about using contexts between renderers.
 // Hide the warning because its-fine fixes this issue
 // https://github.com/facebook/react/pull/12779
 function wrapContext<T>(context: React.Context<T>): React.Context<T> {
+  if (wrappedContexts.has(context)) return context
+  wrappedContexts.add(context)
   try {
     return Object.defineProperties(context, {
       _currentRenderer: {
